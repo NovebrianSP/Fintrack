@@ -37,8 +37,6 @@ export const useAuthStore = defineStore('auth', () => {
     return data.user
   }
 
-  const IDLE_TIMEOUT_MS = 15 * 60 * 1000
-
   async function signOut(scope: 'local' | 'global' = 'global') {
   if (supabase) {
     const { error } = await supabase.auth.signOut({ scope })
