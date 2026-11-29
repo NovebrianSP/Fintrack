@@ -19,7 +19,7 @@ import {
   type Transaction,
   type TransactionType,
 } from '@/types/finance'
-import { currentDate, formatDate, formatRupiah } from '@/utils/formatters'
+import { currentDate, formatAmountInput, formatDate, formatRupiah, parseAmountInput } from '@/utils/formatters'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'vue-router'
 
@@ -237,7 +237,7 @@ function openTransaction(item?: Transaction) {
     form.type = item.type
     form.category = item.category
     form.title = item.title
-    form.amount = String(item.amount)
+    form.amount = formatAmountInput(item.amount)
     form.notes = item.notes ?? ''
     form.is_recurring = false
     form.due_day = ''
@@ -257,8 +257,13 @@ function openTransaction(item?: Transaction) {
   modalOpen.value = true
 }
 
+function onAmountInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  form.amount = formatAmountInput(input.value)
+}
+
 async function saveTransaction() {
-  const amount = Number(form.amount)
+  const amount = parseAmountInput(form.amount)
   if (!form.title.trim() || !Number.isFinite(amount) || amount <= 0) {
     formError.value = 'Isi keterangan dan nominal yang valid terlebih dahulu.'
     return
@@ -1084,8 +1089,8 @@ function setSavedInput(month: number, event: Event) {
               </select></label>
             <label>Keterangan<input v-model="form.title" type="text" placeholder="Contoh: Makan siang" maxlength="80"
                 required /></label>
-            <label>Nominal (Rp)<input v-model="form.amount" type="number" min="1" step="1" placeholder="0"
-                required /></label>
+            <label>Nominal (Rp)<input :value="form.amount" type="text" inputmode="numeric" placeholder="0"
+                required @input="onAmountInput" /></label>
             <label>Catatan tambahan <span class="optional">(opsional)</span><input v-model="form.notes" type="text"
                 placeholder="Tambahkan detail transaksi" maxlength="200" /></label>
             <label v-if="form.type === 'Pengeluaran'" class="recurring-option">

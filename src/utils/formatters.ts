@@ -13,6 +13,17 @@ export function formatCompactRupiah(amount: number): string {
   return `Rp ${(amount / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`
 }
 
+export function formatAmountInput(value: string | number): string {
+  const digits = String(value).replace(/\D/g, '')
+  if (!digits) return ''
+  return Number(digits).toLocaleString('id-ID', { maximumFractionDigits: 0 })
+}
+
+export function parseAmountInput(value: string): number {
+  const digits = value.replace(/\D/g, '')
+  return digits ? Number(digits) : 0
+}
+
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions = {
   day: 'numeric',
   month: 'short',
