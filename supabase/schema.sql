@@ -123,6 +123,32 @@ create policy "Users manage their own recurring bill payments"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  username text not null check (username ~ '^[A-Za-z0-9_]{3,30}$'),
+  created_at timestamptz not null default now()
+);
+
+create unique index profiles_username_case_insensitive_idx
+  on public.profiles (lower(username));
+
+alter table public.profiles enable row level security;
+
+grant select, insert, update on public.profiles to authenticated;
+
+create policy "Users can view their own profile"
+  on public.profiles for select to authenticated
+  using ((select auth.uid()) = id);
+
+create policy "Users can create their own profile"
+  on public.profiles for insert to authenticated
+  with check ((select auth.uid()) = id);
+
+create policy "Users can update their own profile"
+  on public.profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on table public.transactions to authenticated;
 grant select, insert, update, delete on table public.monthly_budgets to authenticated;

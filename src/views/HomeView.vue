@@ -556,8 +556,16 @@ function setSavedInput(month: number, event: Event) {
       </div>
       <div class="sidebar-bottom">
         <div class="avatar">{{ auth.session?.user.email?.slice(0, 1).toUpperCase() ?? 'U' }}</div>
-        <div class="profile-copy"><strong>{{ auth.session?.user.email?.split('@')[0] ?? 'Pengguna' }}</strong><span>Akun
-            personal</span></div>
+        <RouterLink class="profile-copy" :to="{ name: 'profile' }">
+          <strong>
+            {{
+              auth.session?.user.user_metadata.display_name ||
+              auth.session?.user.email?.split('@')[0] ||
+            'Pengguna'
+            }}
+          </strong>
+          <span>Edit profil</span>
+        </RouterLink>
         <button class="icon-button profile-menu" aria-label="Keluar" @click="signOut">
           <LogOut :size="17" />
         </button>
@@ -724,7 +732,7 @@ function setSavedInput(month: number, event: Event) {
               </div>
               <div class="budget-overview">
                 <div><strong>{{formatRupiah(budgetProgress.reduce((sum, item) => sum + item.spent, 0))
-                    }}</strong><span> dari {{ formatRupiah(totalBudget) }} terpakai</span></div>
+                }}</strong><span> dari {{ formatRupiah(totalBudget) }} terpakai</span></div>
                 <div class="budget-total-pill">{{Math.round(budgetProgress.reduce((sum, item) => sum + item.spent, 0) /
                   totalBudget * 100)}}% terpakai</div>
               </div>
@@ -740,7 +748,7 @@ function setSavedInput(month: number, event: Event) {
                   </div>
                   <div class="budget-item-foot" :class="{ 'over-text': budget.remaining < 0 }">{{ budget.remaining >= 0
                     ? `Hemat ${formatRupiah(budget.remaining)}` : `Melebihi ${formatRupiah(Math.abs(budget.remaining))}`
-                    }}<span>{{ Math.round(budget.spent / budget.target_amount * 100) }}%</span></div>
+                  }}<span>{{ Math.round(budget.spent / budget.target_amount * 100) }}%</span></div>
                 </div>
               </div>
             </section>
@@ -781,10 +789,13 @@ function setSavedInput(month: number, event: Event) {
           <section v-if="billReminders.length" class="panel bill-reminders-panel">
             <div class="panel-heading transaction-heading">
               <div>
-                <div class="panel-kicker"><Bell :size="15" /> PENGINGAT TAGIHAN</div>
+                <div class="panel-kicker">
+                  <Bell :size="15" /> PENGINGAT TAGIHAN
+                </div>
                 <h2>Tagihan rutin bulan ini</h2>
               </div>
-              <span class="record-count">{{ billReminders.filter(item => item.isPaid).length }}/{{ billReminders.length }} lunas</span>
+              <span class="record-count">{{billReminders.filter(item => item.isPaid).length}}/{{ billReminders.length
+                }} lunas</span>
             </div>
             <div class="bill-reminder-list">
               <article v-for="item in billReminders" :key="item.bill.id" class="bill-reminder-item"
@@ -964,7 +975,7 @@ function setSavedInput(month: number, event: Event) {
                     :style="{ width: `${budget.percent}%` }"></div>
                 </div>
                 <div class="budget-item-foot">{{ formatRupiah(budget.spent) }} / {{ formatRupiah(budget.target_amount)
-                  }}<span :class="{ 'over-text': budget.remaining < 0 }">{{ budget.remaining >= 0 ? `Sisa
+                }}<span :class="{ 'over-text': budget.remaining < 0 }">{{ budget.remaining >= 0 ? `Sisa
                     ${formatRupiah(budget.remaining)}` : `Lebih ${formatRupiah(Math.abs(budget.remaining))}` }}</span>
                 </div>
               </div>
@@ -979,7 +990,7 @@ function setSavedInput(month: number, event: Event) {
                 <PiggyBank :size="20" />
               </div>
               <div><span>Total tabungan terkumpul · {{ selectedYear }}</span><strong>{{ formatRupiah(annualTotalSaved)
-                  }}</strong><small>
+              }}</strong><small>
                   <TrendingUp :size="13" /> Terus tumbuh, satu bulan demi satu bulan
                 </small></div>
               <div class="annual-decoration"><span></span><span></span><span></span><span></span><span></span></div>
@@ -1089,8 +1100,8 @@ function setSavedInput(month: number, event: Event) {
               </select></label>
             <label>Keterangan<input v-model="form.title" type="text" placeholder="Contoh: Makan siang" maxlength="80"
                 required /></label>
-            <label>Nominal (Rp)<input :value="form.amount" type="text" inputmode="numeric" placeholder="0"
-                required @input="onAmountInput" /></label>
+            <label>Nominal (Rp)<input :value="form.amount" type="text" inputmode="numeric" placeholder="0" required
+                @input="onAmountInput" /></label>
             <label>Catatan tambahan <span class="optional">(opsional)</span><input v-model="form.notes" type="text"
                 placeholder="Tambahkan detail transaksi" maxlength="200" /></label>
             <label v-if="form.type === 'Pengeluaran'" class="recurring-option">
